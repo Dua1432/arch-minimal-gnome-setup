@@ -125,8 +125,8 @@ fi
 # 9. Media codecs + latest Python (for TTS) + Telegram
 sudo pacman -S --needed --noconfirm python python-pip ffmpeg gst-plugins-bad gst-plugins-ugly gst-libav telegram-desktop
 
-# 9.4 Shotcut: install (VA-API drivers already installed in Step 8)
-sudo pacman -S --needed --noconfirm shotcut
+# 9.4 Shotcut + Audacity 3.7.9 (Macros support): VA-API drivers already installed in Step 8
+sudo pacman -S --needed --noconfirm shotcut audacity
 
 # 9.5 Extra utilities + Nautilus backends (monitor/screenshot/archive come from gnome-extra)
 sudo pacman -S --needed --noconfirm btop gnome-system-monitor file-roller gthumb gvfs gvfs-mtp ffmpegthumbnailer
