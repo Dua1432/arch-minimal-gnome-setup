@@ -146,8 +146,9 @@ sudo systemctl enable alsa-restore.service 2>/dev/null || true
 
 # 9.7 GNOME dark theme + icons (native gsettings; GNOME is GTK itself, no nwg-look needed)
 sudo pacman -S --needed --noconfirm papirus-icon-theme adwaita-icon-theme
-gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
-gsettings set org.gnome.desktop.interface icon-theme 'Papirus' 2>/dev/null || true
+dbus-run-session gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
+dbus-run-session gsettings set org.gnome.desktop.interface icon-theme 'Papirus' 2>/dev/null || true
+dbus-run-session gsettings set org.gnome.desktop.wm.preferences button-layout ':minimize,maximize,close' 2>/dev/null || true
 
 # 9.8 Chrome system titlebar
 pkill -TERM -f '^/opt/google/chrome/chrome --' 2>/dev/null || true
