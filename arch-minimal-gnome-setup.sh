@@ -24,7 +24,8 @@ sudo usermod -aG wheel huzidua
 #    (gnome group = shell, mutter, nautilus, control-center, settings-daemon, terminal...
 #     gnome-extra = full default app set: calculator, calendar, clocks, screenshot,
 #     system-monitor, evince, image viewer, file-roller, disk-utility, tweaks, etc.)
-sudo pacman -S --needed --noconfirm gnome gnome-extra gdm xdg-desktop-portal xdg-desktop-portal-gnome xdg-desktop-portal-gtk pipewire pipewire-pulse pipewire-alsa wireplumber networkmanager blueman bluez bluez-utils gnome-keyring libsecret partitionmanager kitty alacritty git curl intel-ucode ufw base-devel fuse2 nano
+#     gnome-shell-extensions = User Themes extension, needed for the Yaru shell theme
+sudo pacman -S --needed --noconfirm gnome gnome-extra gnome-shell-extensions gdm xdg-desktop-portal xdg-desktop-portal-gnome xdg-desktop-portal-gtk pipewire pipewire-pulse pipewire-alsa wireplumber networkmanager blueman bluez bluez-utils gnome-keyring libsecret partitionmanager kitty alacritty git curl intel-ucode ufw base-devel fuse2 nano
 
 # Enable core services (GDM = GNOME login screen)
 sudo systemctl enable gdm
@@ -144,10 +145,35 @@ done
 sudo alsactl store
 sudo systemctl enable alsa-restore.service 2>/dev/null || true
 
-# 9.7 GNOME dark theme + icons (native gsettings; GNOME is GTK itself, no nwg-look needed)
-sudo pacman -S --needed --noconfirm papirus-icon-theme adwaita-icon-theme
+# 9.7 Yaru theme as the system default (no Tweaks needed on a fresh install)
+#     yaru-icon-theme also ships the Yaru cursor theme, so no separate cursor package.
+yay -S --needed --noconfirm yaru-gtk-theme yaru-icon-theme yaru-gnome-shell-theme
+
+# Defaults for every user (written into the schema defaults, not dconf)
+sudo tee /usr/share/glib-2.0/schemas/90-yaru.gschema.override >/dev/null <<'EOF'
+[org.gnome.desktop.interface]
+gtk-theme='Yaru-red-dark'
+icon-theme='Yaru-red-dark'
+cursor-theme='Yaru'
+cursor-size=24
+accent-color='red'
+color-scheme='prefer-dark'
+
+[org.gnome.shell]
+enabled-extensions=['user-theme@gnome-shell-extensions.gcampax.github.com']
+
+[org.gnome.shell.extensions.user-theme]
+name='Yaru-dark'
+EOF
+sudo glib-compile-schemas /usr/share/glib-2.0/schemas
+
+# Apply to the current user immediately
+dbus-run-session gsettings set org.gnome.desktop.interface gtk-theme 'Yaru-red-dark' 2>/dev/null || true
+dbus-run-session gsettings set org.gnome.desktop.interface icon-theme 'Yaru-red-dark' 2>/dev/null || true
+dbus-run-session gsettings set org.gnome.desktop.interface cursor-theme 'Yaru' 2>/dev/null || true
+dbus-run-session gsettings set org.gnome.desktop.interface accent-color 'red' 2>/dev/null || true
 dbus-run-session gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
-dbus-run-session gsettings set org.gnome.desktop.interface icon-theme 'Papirus' 2>/dev/null || true
+dbus-run-session gsettings set org.gnome.shell.extensions.user-theme name 'Yaru-dark' 2>/dev/null || true
 dbus-run-session gsettings set org.gnome.desktop.wm.preferences button-layout ':minimize,maximize,close' 2>/dev/null || true
 
 # 9.8 Chrome system titlebar
