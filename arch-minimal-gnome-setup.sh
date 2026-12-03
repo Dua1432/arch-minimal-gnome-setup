@@ -130,7 +130,7 @@ sudo pacman -S --needed --noconfirm python python-pip ffmpeg gst-plugins-bad gst
 sudo pacman -S --needed --noconfirm shotcut audacity
 
 # 9.5 Extra utilities + Nautilus backends (monitor/screenshot/archive come from gnome-extra)
-sudo pacman -S --needed --noconfirm btop gnome-system-monitor file-roller gthumb gvfs gvfs-mtp ffmpegthumbnailer
+sudo pacman -S --needed --noconfirm btop gnome-system-monitor file-roller gthumb gvfs gvfs-mtp ffmpegthumbnailer malcontent
 
 # 9.6 Audio: auto 100% volume + Auto-Mute OFF + permanent save (no manual alsamixer)
 sudo pacman -S --needed --noconfirm alsa-utils sof-firmware alsa-firmware
