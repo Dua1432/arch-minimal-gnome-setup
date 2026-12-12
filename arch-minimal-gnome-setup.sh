@@ -109,14 +109,35 @@ sudo chown -R huzidua:huzidua /home/huzidua/.config/kitty
 # 8. Intel graphics drivers + hardware acceleration (archinstall-style)
 sudo pacman -S --needed --noconfirm mesa vulkan-intel intel-media-driver libva-intel-driver libva-utils
 
-# 8.5 MPV: install + enable hardware decoding (use GPU, not CPU)
-sudo pacman -S --needed --noconfirm mpv
-mkdir -p /home/huzidua/.config/mpv
-cat << 'EOF' > /home/huzidua/.config/mpv/mpv.conf
-hwdec=auto
-vo=gpu
-EOF
-sudo chown -R huzidua:huzidua /home/huzidua/.config/mpv
+# 8.5 Omaview: Qt6 media player with hardware acceleration
+sudo pacman -S --needed --noconfirm git base-devel cmake wayland-protocols \
+qt6-base qt6-declarative qt6-multimedia qt6-multimedia-ffmpeg \
+qt6-svg qt6-wayland qt6-imageformats kimageformats \
+ffmpeg wl-clipboard pipewire wireplumber xdg-desktop-portal
+
+# Clone, build, and install Omaview
+cd /tmp
+rm -rf omaview
+HOST="github.com"
+USER="omacom"
+REPO="omaview"
+git clone "https://${HOST}/${USER}/${REPO}.git"
+cd omaview
+./bin/build
+cmake --install build --prefix ~/.local
+cd
+
+# Add ~/.local/bin to PATH (bashrc + environment.d for Wayland)
+grep -qxF 'export PATH="$HOME/.local/bin:$PATH"' ~/.bashrc || echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+mkdir -p ~/.config/environment.d
+echo 'PATH=$HOME/.local/bin:$PATH' > ~/.config/environment.d/path.conf
+
+# Symlink for system-wide access and refresh KDE menu
+sudo ln -sf ~/.local/bin/omaview /usr/local/bin/omaview
+update-desktop-database ~/.local/share/applications
+
+# Cleanup build files
+rm -rf /tmp/omaview
 
 # 8.6 Make sure CPU microcode actually loads (GRUB systems only)
 if [ -d /boot/grub ]; then
